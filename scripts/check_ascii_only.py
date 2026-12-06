@@ -24,7 +24,7 @@ def describe(char: str) -> str:
     except ValueError:
         name = "no Unicode name"
     utf8 = " ".join(f"{b:02X}" for b in char.encode("utf-8"))
-    return f"U+{codepoint:04X} {char!r} ({name}; UTF-8: {utf8})"
+    return f"U+{codepoint:04X} {char!r} ({name}, UTF-8: {utf8})"
 
 
 def find_violations(path: Path) -> list[tuple[int, int, str]]:

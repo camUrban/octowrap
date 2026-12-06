@@ -1,6 +1,5 @@
 from conftest import make_block
 
-# noinspection PyProtectedMember
 from octowrap.rewrap import (
     _block_prompt_units,
     is_section_header,
@@ -112,7 +111,7 @@ class TestProseMistakenForCode:
     def test_mid_sentence_assignment_stays_in_paragraph(self):
         """A code-shaped fragment mid-sentence must not split the paragraph, even when
         the prior wrap left the sentence boundary mid-line (so the sentence-final-
-        period rescue cannot fire); the bare-word-run signal catches it instead."""
+        period rescue cannot fire), and the bare-word-run signal catches it instead."""
         block = make_block(
             [
                 "# Comparison axis: index i in [0, num_steps - 2] maps to",
@@ -532,7 +531,7 @@ class TestTodoRewrap:
             ]
         )
         result = rewrap_comment_block(block, max_line_length=88, todo_multiline=False)
-        # The TODO is just the first line; the continuation becomes prose
+        # The TODO is just the first line, and the continuation becomes prose
         assert result[0] == "# TODO: first line"
         assert any("continuation line" in line for line in result[1:])
 
@@ -733,7 +732,7 @@ class TestListWrap:
         """Dotted multi-level numbering (5.1., 5.5.1.) must parse as list items, not
         prose, so nested procedure steps are never merged into a run-on paragraph.
 
-        Overflowing items rewrap with hanging indent; continuation lines indented to the
+        Overflowing items rewrap with hanging indent. Continuation lines indented to the
         marker's text column are collected into their item.
         """
         indent = "    "

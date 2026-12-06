@@ -28,6 +28,13 @@ repos:
         name: fixer    docformatter
         additional_dependencies: [tomli]
         args: [--in-place, --config, ./pyproject.toml]
+  - repo: https://github.com/rvben/rumdl-pre-commit
+    rev: 4fe331a7a15503e1530cf27656fb08db83cffa34  # frozen: v0.3.6
+    hooks:
+      # Table rules only (see [tool.rumdl] in pyproject.toml).
+      - id: rumdl-check
+        name: fixer    rumdl
+        args: [--fix]
   # Validators: read-only, run against the final state.
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
@@ -94,6 +101,35 @@ repos:
         # No official hook yet (https://github.com/astral-sh/ty/issues/269).
         name: checker  ty
         entry: ty check .
+        language: system
+        pass_filenames: false
+        always_run: true
+      # The upstream deptry hook is itself language: system, so a pinned repo entry
+      # would install nothing. Keep both deptry hooks local, like ty. This one checks
+      # the package against the [project] dependencies alone, so that it cannot come
+      # to rely on a package that only the dev group installs. deptry treats the
+      # contents of each scanned directory as first party, so scanning src covers the
+      # package's imports of itself.
+      - id: deptry-runtime
+        name: checker  deptry-runtime
+        entry: deptry src
+        language: system
+        pass_filenames: false
+        always_run: true
+      # This one checks the development code. DEP004 (dev dependency imported) is
+      # ignored because this code is free to use the dev group, and DEP002 (unused
+      # dependency) because it need not import every runtime dependency. Passing an
+      # exclude pattern replaces deptry's defaults, which skip tests.
+      - id: deptry-dev
+        name: checker  deptry-dev
+        entry: deptry tests scripts
+        args:
+          - --known-first-party
+          - octowrap
+          - --ignore
+          - DEP002,DEP004
+          - --exclude
+          - \.venv
         language: system
         pass_filenames: false
         always_run: true

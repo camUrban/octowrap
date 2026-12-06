@@ -979,7 +979,7 @@ class TestInteractiveProgress:
         monkeypatch.setattr("octowrap.rewrap.prompt_user", lambda *_, **__: "a")
         main()
         out = capsys.readouterr().out
-        # Only the prose paragraph changes; the directive is a silent no-op.
+        # Only the prose paragraph changes. The directive is a silent no-op.
         assert "[1/1]" in out
         assert "[1/2]" not in out
 
@@ -1324,7 +1324,6 @@ class TestDiffOnly:
         f.write_bytes(b"x = 1\n")
         monkeypatch.setattr("octowrap.rewrap.get_repo_root", lambda: tmp_path)
 
-        # noinspection PyUnusedLocal
         def _fail(base="HEAD"):
             raise NotAGitRepoError("bad ref")
 
@@ -1337,7 +1336,7 @@ class TestDiffOnly:
 
     def test_diff_only_file_outside_repo_root(self, tmp_path, monkeypatch, capsys):
         """A file outside the repo root is treated as having no changed lines."""
-        # repo_root is a subdirectory; the file is in a sibling directory
+        # repo_root is a subdirectory, and the file is in a sibling directory
         repo = tmp_path / "repo"
         repo.mkdir()
         outside = tmp_path / "other"

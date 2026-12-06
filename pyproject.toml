@@ -29,12 +29,10 @@ classifiers = [
 
 [dependency-groups]
 dev = [
-    "codespell>=2.4.0",
-    "docformatter>=1.7.0",
+    "deptry>=0.25.0",
     "pre-commit>=4.5.1",
     "pytest>=9.0.0",
     "pytest-cov>=6.0.0",
-    "ruff>=0.15.0",
     "ty>=0.0.15",
 ]
 
@@ -59,6 +57,11 @@ exclude_lines = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.ruff.lint]
+# On top of ruff's defaults, flag names that shadow Python builtins (A) and loop
+# control variables that the loop body never uses (B007).
+extend-select = ["A", "B007"]
+
 [tool.codespell]
 ignore-words = ".codespell-ignore.txt"
 skip = "docs/_build/*,*.dat"
@@ -66,3 +69,10 @@ skip = "docs/_build/*,*.dat"
 [tool.docformatter]
 black = true
 recursive = true
+
+[tool.rumdl]
+# Only the table rules. Everything else in Markdown is left as written.
+enable = ["MD055", "MD056", "MD058", "MD060", "MD075"]
+
+[tool.rumdl.MD060]
+style = "aligned"
