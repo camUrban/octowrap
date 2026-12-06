@@ -256,7 +256,7 @@ To only enforce wrapping on comments changed in the PR, add `--diff-only --diff-
 ## Exit Codes
 
 | Code | Meaning                                                                      |
-|------|------------------------------------------------------------------------------|
+| ---- | ---------------------------------------------------------------------------- |
 | 0    | Success (no changes needed, or changes applied)                              |
 | 1    | `--check` mode: files would be reformatted                                   |
 | 2    | Error processing one or more files (e.g., encoding error, permission denied) |
@@ -319,20 +319,20 @@ exclude = ["migrations", "generated"]
 extend-exclude = ["vendor"]
 ```
 
-| Key                    | Type      | Default              | CLI equivalent   |
-|------------------------|-----------|----------------------|------------------|
-| `line-length`          | int       | 88                   | `--line-length`  |
-| `recursive`            | bool      | true                 | `--no-recursive` |
-| `inline`               | bool      | true                 | `--no-inline`    |
-| `list-wrap`            | bool      | true                 | n/a              |
-| `diff-only`            | bool      | false                | `--diff-only`    |
-| `diff-base`            | str       | `"HEAD"`             | `--diff-base`    |
-| `exclude`              | list[str] | (built-in list)      | n/a              |
-| `extend-exclude`       | list[str] | `[]`                 | n/a              |
-| `todo-patterns`        | list[str] | `["todo", "fixme"]`  | n/a              |
-| `extend-todo-patterns` | list[str] | `[]`                 | n/a              |
-| `todo-case-sensitive`  | bool      | false                | n/a              |
-| `todo-multiline`       | bool      | true                 | n/a              |
+| Key                    | Type      | Default             | CLI equivalent   |
+| ---------------------- | --------- | ------------------- | ---------------- |
+| `line-length`          | int       | 88                  | `--line-length`  |
+| `recursive`            | bool      | true                | `--no-recursive` |
+| `inline`               | bool      | true                | `--no-inline`    |
+| `list-wrap`            | bool      | true                | n/a              |
+| `diff-only`            | bool      | false               | `--diff-only`    |
+| `diff-base`            | str       | `"HEAD"`            | `--diff-base`    |
+| `exclude`              | list[str] | (built-in list)     | n/a              |
+| `extend-exclude`       | list[str] | `[]`                | n/a              |
+| `todo-patterns`        | list[str] | `["todo", "fixme"]` | n/a              |
+| `extend-todo-patterns` | list[str] | `[]`                | n/a              |
+| `todo-case-sensitive`  | bool      | false               | n/a              |
+| `todo-multiline`       | bool      | true                | n/a              |
 
 CLI flags always take precedence over config values. Use `--config PATH` to point to a specific `pyproject.toml` instead of relying on auto-discovery.
 

@@ -68,3 +68,10 @@ skip = "docs/_build/*,*.dat"
 [tool.docformatter]
 black = true
 recursive = true
+
+[tool.rumdl]
+# Only the table rules. Everything else in Markdown is left as written.
+enable = ["MD055", "MD056", "MD058", "MD060", "MD075"]
+
+[tool.rumdl.MD060]
+style = "aligned"

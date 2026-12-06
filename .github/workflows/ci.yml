@@ -91,6 +91,9 @@ jobs:
       - name: docformatter
         run: uv run pre-commit run --all-files docformatter
 
+      - name: rumdl
+        run: uv run pre-commit run --all-files rumdl-check
+
       # octowrap-check is a local (language: system) hook, so it runs the
       # editable install from the uv sync above rather than a frozen rev.
       - name: octowrap-check
