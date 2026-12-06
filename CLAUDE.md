@@ -19,11 +19,11 @@ octowrap <files_or_dirs>
 pytest tests/
 
 # Lint, format, and type-check
-ruff check .
-ruff format .
-codespell
-docformatter --check --diff --config ./pyproject.toml .
-ty check .
+pre-commit run --all-files ruff-check
+pre-commit run --all-files ruff-format
+pre-commit run --all-files codespell
+pre-commit run --all-files docformatter
+pre-commit run --all-files ty
 
 # Run all pre-commit hooks (ruff-check, ruff-format, codespell, docformatter,
 # octowrap-check, zizmor, and ty)
