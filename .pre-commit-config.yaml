@@ -29,7 +29,7 @@ repos:
         additional_dependencies: [tomli]
         args: [--in-place, --config, ./pyproject.toml]
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: 4fe331a7a15503e1530cf27656fb08db83cffa34  # frozen: v0.3.6
+    rev: 00decccf03213899f244ba4c8ca3b840016a20d2  # frozen: v0.3.9
     hooks:
       # Table rules only (see [tool.rumdl] in pyproject.toml).
       - id: rumdl-check
