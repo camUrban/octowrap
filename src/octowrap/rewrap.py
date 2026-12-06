@@ -64,7 +64,7 @@ class Decision:
     The cursor identifies a prompt position deterministically against the
     *original* file content, so it survives `e`/`f` mutations to the in-memory
     buffer during replay. Paragraph cursors are
-    ``(block_start_idx, unit_raw_start)``; inline-extraction cursors are
+    ``(block_start_idx, unit_raw_start)``. Inline-extraction cursors are
     ``(block_start_idx, "inline", line_idx)``.
     """
 
@@ -111,7 +111,7 @@ def _code_visible_text(text: str) -> str:
         Like :func:`find_inline_comment`, this scanner has no cross-line state, so a
         quote that actually closes a string opened on an earlier line is misread as an
         opener and strips to the end of the line.  That failure removes words, which
-        only makes prose detection less likely to fire; it errs toward classifying the
+        only makes prose detection less likely to fire. It errs toward classifying the
         line as code.
     """
     out: list[str] = []
@@ -252,7 +252,7 @@ def is_section_header(text: str) -> bool:
     Same delimiter character (one of ``- = # * _``) on both sides, at least
     three of that character per side. Asymmetric counts are allowed and
     padding around the title is optional. Title must contain a non-delimiter
-    glyph; otherwise the line is just a fancy divider already covered by
+    glyph. Otherwise the line is just a fancy divider already covered by
     :func:`is_divider`.
     """
     match = _SECTION_HEADER_RE.match(text.strip())
@@ -311,7 +311,7 @@ def find_inline_comment(line: str) -> int | None:
     of string literals.
 
     Note:
-        This function does **not** track multi-line string state across lines; it
+        This function does **not** track multi-line string state across lines. It
         only analyzes the single line passed in, matching the limitation of the
         existing block parser.
     """
@@ -466,7 +466,7 @@ def _join_comment_lines(lines: list[str]) -> str:
 
     After joining, any remaining whitespace immediately inside brackets (``( x``, ``x
     )``, ``[ y``, ``y ]``) is stripped.  Such whitespace is typically an artifact of a
-    prior wrap that placed the bracket at the end (or start) of a line; removing it
+    prior wrap that placed the bracket at the end (or start) of a line. Removing it
     prevents ``textwrap`` from breaking between the bracket and its contents on the next
     pass.
     """
@@ -1107,7 +1107,7 @@ def _getch() -> str:
 
     On Unix, reads go through ``os.read`` on the raw stdin file descriptor rather than
     ``sys.stdin.read``.  ``sys.stdin`` is a buffered TextIOWrapper that may pre-fetch
-    additional bytes from the kernel pipe on the first read; if it does, those bytes sit
+    additional bytes from the kernel pipe on the first read. If it does, those bytes sit
     in Python's buffer where neither ``select.select`` nor ``termios.tcflush`` can see
     them, and the next ``read`` would surface them as bogus keypresses (e.g. the ``A``
     in an up arrow's ``\\x1b[A`` being misread as ``accept all``).  Using ``os.read``
@@ -1117,7 +1117,7 @@ def _getch() -> str:
         import msvcrt
 
         ch = msvcrt.getwch()
-        # \x00 and \xe0 are scancode prefixes for arrows, F-keys, etc.; the next read
+        # \x00 and \xe0 are scancode prefixes for arrows, F-keys, etc. The next read
         # returns the actual scancode, which we discard.
         if ch in ("\x00", "\xe0"):
             msvcrt.getwch()
@@ -1147,7 +1147,7 @@ def _getch() -> str:
         if ch == "\x1b":
             # Drain the rest of the escape sequence.  A small timeout (rather than a
             # non-blocking peek) catches tails that arrive a few milliseconds late over
-            # slow terminals or SSH; matches ncurses' ESCDELAY convention.
+            # slow terminals or SSH, matching ncurses' ESCDELAY convention.
             while select.select([fd], [], [], 0.05)[0]:
                 try:
                     if not os.read(fd, 64):
@@ -1240,13 +1240,13 @@ def process_content(
     preserved verbatim.
 
     When *decisions* is provided, each ``Decision``'s recorded action is replayed
-    silently when its cursor is encountered during iteration; ``prompt_user()`` is
+    silently when its cursor is encountered during iteration, and ``prompt_user()`` is
     skipped. The cursor at *rewind_to_cursor* (if any) is the exception: that position
     is always prompted, even if a decision exists for it. This is how Phase 4's undo
     feature re-enters mid-file at the popped position.
 
-    When *replay_only* is True, the function never prompts: cursors with a matching
-    decision replay it; cursors without a decision default to skip (preserve original).
+    When *replay_only* is True, the function never prompts. Cursors with a matching
+    decision replay it. Cursors without a decision default to skip (preserve original).
     This is the mode used by ``_flush_dirty_at_quit`` to reconcile on-disk content with
     the final decision log at session end.
     """
@@ -1263,8 +1263,8 @@ def process_content(
     )
 
     # Recompute block_current so the progress indicator [X/Y] rolls back correctly after
-    # undo. Each Decision contributes one bump (the prompt where it was made);
-    # additionally, an "A" (accept-all) decision auto-accepts every subsequent changed
+    # undo. Each Decision contributes one bump (the prompt where it was made).
+    # Additionally, an "A" (accept-all) decision auto-accepts every subsequent changed
     # paragraph in its file without prompting, and those silent paragraphs also count
     # toward [X/Y]. Their per-A count is recorded in _state["a_extras"] at the time A is
     # pressed and re-summed here on every file entry so the indicator stays correct as
@@ -1745,9 +1745,9 @@ def _drive_file(
     list_wrap: bool = True,
     changed_lines: set[int] | None = None,
 ) -> tuple[bool, str]:
-    """Read *filepath* and run ``process_content``; no file writes.
+    """Read *filepath* and run ``process_content``, with no file writes.
 
-    Pure read + transform; the caller decides whether to persist. Returns ``(changed,
+    Pure read + transform. The caller decides whether to persist. Returns ``(changed,
     new_content)``. The third element of ``process_content``'s return (``status``) is
     dropped because the non-interactive path always completes normally.
     """
@@ -1771,7 +1771,7 @@ def _drive_file(
 
 
 def _init_session_state(state: dict | None) -> dict:
-    """Ensure *state* has every session-driver key initialized; return it.
+    """Ensure *state* has every session-driver key initialized, then return it.
 
     Idempotent: passing a partially-populated dict (e.g. one that already has
     ``decisions``) preserves existing values and only fills in the missing
@@ -1875,7 +1875,7 @@ def _run_session(
     on first read, atomically writes when the new content differs from what
     was last written (or the original, for unwritten files), and tracks the
     last-written content in ``_state["last_written"]``. On undo, the loop
-    jumps to the rewind target's file and re-enters; un-decided cursors are
+    jumps to the rewind target's file and re-enters. Un-decided cursors are
     re-prompted, replayed cursors are silently applied. A final flush in the
     ``finally`` block ensures every file on disk matches the final decision
     log, even when the user quits or the consumer breaks out early.
@@ -2211,7 +2211,7 @@ def main():
     if "todo-patterns" in config:
         todo_patterns = config["todo-patterns"]
         if not todo_patterns:
-            # Explicit empty list disables TODO detection entirely; ignore
+            # Explicit empty list disables TODO detection entirely. Ignore
             # extend-todo-patterns.
             pass
         elif "extend-todo-patterns" in config:

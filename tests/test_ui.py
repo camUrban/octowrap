@@ -121,7 +121,7 @@ class TestGetch:
 
     _getch uses msvcrt on Windows and termios/tty on Unix (imported locally inside the
     function).  The skipif markers ensure each platform native test only runs where the
-    real modules exist; the dual-branch tests in TestGetchEscapeSequences cover the non-
+    real modules exist. The dual-branch tests in TestGetchEscapeSequences cover the non-
     native side via MagicMock for the cases where it can faithfully model the API.
     """
 
@@ -330,7 +330,7 @@ class TestGetchEscapeSequences:
         _getch()
 
         assert any(t and t > 0 for t in timeouts), (
-            "select() must be called with a nonzero timeout for ESC drain; "
+            "select() must be called with a nonzero timeout for ESC drain, "
             f"got {timeouts!r}"
         )
 
@@ -358,7 +358,7 @@ class TestGetchEscapeSequences:
         assert _getch() == "a"
         assert flush_calls, "tcflush was not called to drain pending input"
         assert any(when == 99 for _, when in flush_calls), (
-            f"tcflush should be called with TCIFLUSH; got {flush_calls!r}"
+            f"tcflush should be called with TCIFLUSH, got {flush_calls!r}"
         )
 
     @pytest.mark.skipif(sys.platform == "win32", reason="Unix only path")
@@ -406,7 +406,7 @@ class TestGetchEscapeSequences:
 
         result = _getch()
         # The replacement character (or anything else) is fine as long as it's not a
-        # recognized action key; assert it would not trigger any of {a,A,e,f,s,u,q}.
+        # recognized action key. Assert it would not trigger any of {a,A,e,f,s,u,q}.
         assert result.lower() not in {"a", "e", "f", "s", "u", "q"}
         assert result != "A"
 
@@ -507,8 +507,8 @@ class TestGetchEscapeSequences:
 
     @pytest.mark.skipif(sys.platform == "win32", reason="Unix only path")
     def test_unix_eof_on_first_read_returns_empty(self, monkeypatch):
-        """``os.read`` returns ``b''`` at EOF (e.g. closed stdin); _getch reports '' so
-        the prompt loop can re-prompt or exit gracefully rather than crashing."""
+        """``os.read`` returns ``b''`` at EOF (e.g. closed stdin), and _getch reports ''
+        so the prompt loop can re-prompt or exit gracefully rather than crashing."""
         import os
         import termios
         import tty
@@ -542,7 +542,7 @@ class TestGetchEscapeSequences:
         monkeypatch.setattr(termios, "TCSADRAIN", 1)
         monkeypatch.setattr(termios, "TCIFLUSH", 0)
         monkeypatch.setattr(tty, "setcbreak", lambda fd: None)
-        # select reports ready forever; only the b"" return value can break the loop.
+        # select reports ready forever. Only the b"" return value can break the loop.
         monkeypatch.setattr(select, "select", lambda *a, **k: ([0], [], []))
 
         assert _getch() == ""
@@ -570,7 +570,7 @@ class TestGetchEscapeSequences:
             monkeypatch.setattr("sys.stdin.fileno", lambda: r_fd)
             monkeypatch.setattr(termios, "tcgetattr", lambda fd: [])
             monkeypatch.setattr(termios, "tcsetattr", lambda fd, when, old: None)
-            # tcflush only works on real terminals; stub it out.  os.read + select
+            # tcflush only works on real terminals, so stub it out.  os.read + select
             # already guarantee the kernel pipe is empty on success, so this stub isn't
             # masking the assertion below.
             monkeypatch.setattr(termios, "tcflush", lambda fd, when: None)
@@ -601,7 +601,7 @@ class TestPromptUserNoRawByteEcho:
         """When _getch returns an unrecognized byte (e.g. \\x1b), it must NOT be written
         to stdout.
 
-        Color is disabled so the prompt itself is plain ASCII; any \\x1b in the captured
+        Color is disabled so the prompt itself is plain ASCII. Any \\x1b in the captured
         output therefore came from echoing the raw input.
         """
         monkeypatch.setattr(mod, "_USE_COLOR", False)
@@ -614,12 +614,12 @@ class TestPromptUserNoRawByteEcho:
         assert prompt_user() == "a"
         joined = "".join(printed)
         assert "\x1b" not in joined, (
-            f"prompt_user must not echo raw control bytes to stdout; got {joined!r}"
+            f"prompt_user must not echo raw control bytes to stdout, got {joined!r}"
         )
 
     def test_unrecognized_letter_not_echoed(self, monkeypatch):
-        """A non-action letter like 'z' triggers a re-prompt; the 'z' must not appear
-        anywhere in stdout."""
+        """A non-action letter like 'z' triggers a re-prompt, and the 'z' must not
+        appear anywhere in stdout."""
         monkeypatch.setattr(mod, "_USE_COLOR", False)
         responses = iter(["z", "a"])
         monkeypatch.setattr(mod, "_getch", lambda: next(responses))
@@ -630,7 +630,7 @@ class TestPromptUserNoRawByteEcho:
         assert prompt_user() == "a"
         joined = "".join(printed)
         assert "z" not in joined, (
-            f"rejected input 'z' should not be echoed; got {joined!r}"
+            f"rejected input 'z' should not be echoed, got {joined!r}"
         )
 
 
@@ -660,6 +660,6 @@ class TestInteractiveRequiresTTY:
         assert exc_info.value.code != 0
         combined = (captured.err + captured.out).lower()
         assert "interactive" in combined and "tty" in combined, (
-            "expected an --interactive/TTY error message; got "
+            "expected an --interactive/TTY error message, got "
             f"stderr={captured.err!r} stdout={captured.out!r}"
         )

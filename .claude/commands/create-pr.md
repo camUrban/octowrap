@@ -45,11 +45,11 @@ Examples: `/create-pr` (base `main`, ready), `/create-pr develop` (base `develop
         if (fail == 0) print "OK: title is " length(s) " chars and ASCII-only"
       }'
       ```
-      Avoid the `!` character anywhere in this call (write `fail == 0`, not `!fail`); the harness escapes `!` in Bash commands, which corrupts the awk program. If the check prints `FAIL`, shorten the title and re-run this check before proceeding.
+      Avoid the `!` character anywhere in this call (write `fail == 0`, not `!fail`). The harness escapes `!` in Bash commands, which corrupts the awk program. If the check prints `FAIL`, shorten the title and re-run this check before proceeding.
 3. **Draft the body** as concise prose. This repository has no pull request template, and its PR bodies carry no headings, section labels, bullet lists, checklists, or test plans. Match the level of detail seen in this repository's recent substantive PRs.
 
    Apply these writing conventions throughout the body:
-    - Do not hard-wrap. Write each paragraph as a single continuous line; this repository never hard-wraps Markdown and GitHub reflows it for display. This is the opposite of the commit-message convention, which wraps at 72 characters.
+    - Do not hard-wrap. Write each paragraph as a single continuous line, since this repository never hard-wraps Markdown and GitHub reflows it for display. This is the opposite of the commit-message convention, which wraps at 72 characters.
     - Enclose every file, path, module, class, function, flag, and any other identifier or inline code in backticks (for example, `rewrap.py`, `process_content()`, and `--diff-only`).
 
    Structure the body as follows:
@@ -63,7 +63,7 @@ Examples: `/create-pr` (base `main`, ready), `/create-pr develop` (base `develop
     - Read `.github/labels.yml`, the canonical label set, and pick the applicable labels from it. Include `feature` or `bug` (or both) when the change warrants them, since the labels alone carry the classification. Use `maintenance` for documentation, testing, robustness, or tooling work, and add `github_actions`, `pre_commit`, or `dependencies` when the change touches those areas.
     - Always assign the PR to the current user with `--assignee "@me"`. The `@me` token resolves to whoever `gh` is authenticated as.
     - Do not attach a milestone or a project, and do not request any reviewers. Never pass `--milestone`, `--project`, or `--reviewer`.
-    - Open the PR as a draft only if the argument requested it; otherwise open it ready for review.
+    - Open the PR as a draft only if the argument requested it. Otherwise, open it ready for review.
 5. **Present the draft** in your reply: the chosen base branch, title, full body, selected labels, assignee, and whether it is a draft. This is the user's review opportunity.
 6. **Open the PR** with a single command. Provide the body on stdin via a quoted heredoc so its backticks and markdown are preserved literally and the permission prompt shows the user the exact body as a final review gate:
    ```bash
@@ -85,7 +85,7 @@ Examples: `/create-pr` (base `main`, ready), `/create-pr develop` (base `develop
 ## Important Reminders
 
 - Never push, and never use `--no-verify` or any flag that bypasses checks. If the branch is not pushed and current, stop and ask the user to push.
-- Never use `gh api`; stick to the `gh pr` porcelain.
+- Never use `gh api`. Stick to the `gh pr` porcelain.
 - The body is concise prose: no headings, section labels, bullet lists, checklists, or test plans.
 - Never prefix the title with `[FEATURE]`, `[BUG]`, or any other bracketed tag (classification lives in the labels), and keep the whole title to at most 42 characters, verified with the awk check.
 - Keep the title and body ASCII-only, with no footer beyond the policy's `Assisted-by:` disclosure line.

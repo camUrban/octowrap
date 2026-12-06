@@ -36,7 +36,7 @@ Generate a commit message for the current staged changes, then create the commit
    ### Body (only if needed for non-trivial changes)
 
     - Separate from the subject with one blank line.
-    - Draft each paragraph as one single long line, with a blank line between paragraphs. Wrapping happens mechanically in the next step; do not wrap by hand.
+    - Draft each paragraph as one single long line, with a blank line between paragraphs. Wrapping happens mechanically in the next step, so do not wrap by hand.
     - Explain *why* the change was made, not *what* was changed (the diff shows that).
     - Use complete sentences ending with periods, each of which written using an imperative mood.
 
@@ -76,10 +76,10 @@ Generate a commit message for the current staged changes, then create the commit
    }'
    ```
    The output is the full message (subject, blank line, wrapped body, and the trailer when it applies) followed by a blank line and one status line per check.
-   - Avoid the `!` character anywhere in this call (write `sfail == 0`, not `!sfail`); the harness escapes `!` in Bash commands, which corrupts the awk program.
-   - Do not reference awk fields by their numbered forms (a dollar sign followed by a digit) in this snippet; slash-command argument substitution replaces those tokens with the command's arguments (empty when none are passed) and silently corrupts the program. The body loop instead uses awk's implicit current record: a bare `/regex/` pattern, bare `length`, and bare `print` all operate on the whole record without naming it.
+   - Avoid the `!` character anywhere in this call (write `sfail == 0`, not `!sfail`). The harness escapes `!` in Bash commands, which corrupts the awk program.
+   - Do not reference awk fields by their numbered forms (a dollar sign followed by a digit) in this snippet. Slash-command argument substitution replaces those tokens with the command's arguments (empty when none are passed) and silently corrupts the program. The body loop instead uses awk's implicit current record: a bare `/regex/` pattern, bare `length`, and bare `print` all operate on the whole record without naming it.
    - If any check prints `FAIL`, fix the message and re-run this step before proceeding.
-   - Use the wrapped body lines verbatim as the final body text; the status lines after the final blank line are feedback, not message content. The `awk` stage strips the trailing space that `fold -s` leaves at each break point; every resulting line is 72 characters or fewer. This is a hard limit.
+   - Use the wrapped body lines verbatim as the final body text. The status lines after the final blank line are feedback, not message content. The `awk` stage strips the trailing space that `fold -s` leaves at each break point, so every resulting line is 72 characters or fewer. This is a hard limit.
    - `fold` hard-splits any token longer than 72 characters (e.g., a long URL). If the body contains such a token, place it on its own line, exclude that line from wrapping, and let it exceed the limit.
    - If there is no body, drop the `fold` stage and run only the subject checks (plus the trailer printing and check, when a trailer applies) inside an awk `BEGIN` block.
    - If the disclosure trailer applies, set the `trailer` variable to it. It reaches awk through `-v t=`, never through `fold`, so it is displayed and ASCII-checked with its own status line but never wrapped and never counted in the body's line stats. It must stay on one line regardless of its length (GitHub's co-author parsing does not recognize wrapped trailers), so its length is reported but not limited.

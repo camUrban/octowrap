@@ -463,12 +463,12 @@ class TestShouldPreserveLine:
         assert not should_preserve_line("This is a regular comment.")
 
     def test_list_item_not_preserved(self):
-        """should_preserve_line does NOT check is_list_item; that's handled separately
+        """should_preserve_line does NOT check is_list_item, which is handled separately
         in rewrap_comment_block."""
         assert not should_preserve_line("- item one")
 
     def test_tool_directive_not_preserved(self):
-        """should_preserve_line does NOT check is_tool_directive; that's handled
+        """should_preserve_line does NOT check is_tool_directive, which is handled
         separately in rewrap_comment_block."""
         assert not should_preserve_line("type: ignore")
 

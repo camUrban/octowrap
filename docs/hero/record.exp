@@ -10,7 +10,7 @@ set fixture "demo.py"
 set cmd "octowrap -i --line-length 88 $fixture"
 
 # Seed the RNG so the human-typing jitter in `type_command` is reproducible across
-# recordings. Any fixed integer works; change it if you want a different cadence.
+# recordings. Any fixed integer works. Change it if you want a different cadence.
 expr {srand(1)}
 
 # Reset the fixture so re-records produce byte-identical output.
@@ -20,7 +20,7 @@ exec cp "$fixture.in" "$fixture"
 set think 3.2
 
 # Type a command into the recording one char at a time, as if a human were typing it
-# at a shell prompt. asciinema has no built-in feature for this; the canonical idiom
+# at a shell prompt. asciinema has no built-in feature for this. The canonical idiom
 # is to print to send_user before spawning the real process so the bytes flow through
 # the recorded PTY just like real typing would. The caller emits the prompt itself
 # so the prompt can linger on screen during a "user thinking" pause before the first
@@ -66,6 +66,6 @@ expect "file(s) reformatted"
 # timestamp of the last event, and no bytes flow through the PTY during a sleep.
 send_user "\$ "          ;# bookends the opening `$ `
 sleep 1.5
-send_user "\033\[0m"     ;# invisible ANSI reset; anchors the prompt linger
+send_user "\033\[0m"     ;# invisible ANSI reset that anchors the prompt linger
 
 expect eof

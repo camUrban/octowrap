@@ -461,7 +461,7 @@ class TestProcessFileInteractive:
         changed, content = process_file(f, max_line_length=88)
         assert not changed
         assert f.read_bytes() == first_pass
-        # Original wrapped form is preserved; no joined rewrap line appeared.
+        # Original wrapped form is preserved. No joined rewrap line appeared.
         assert (
             "# This is a comment that was wrapped at a short width previously."
             not in content
@@ -632,7 +632,7 @@ class TestInteractivePerParagraph:
         assert divider_lines, "expected at least one divider in interactive output"
         # 120 (wrap target) + 2 ("- "/"+ " prefix) = 122.
         assert all(len(ln) == 122 for ln in divider_lines), (
-            f"divider widths should be 122; got "
+            f"divider widths should be 122, got "
             f"{sorted({len(ln) for ln in divider_lines})}"
         )
 
@@ -1047,7 +1047,7 @@ class TestChangedLinesFiltering:
         count = count_changed_blocks(
             self.TWO_BLOCK_CONTENT, max_line_length=88, changed_lines={3}
         )
-        # Only the second block overlaps; the first does not.
+        # Only the second block overlaps. The first does not.
         assert count == 1
 
     def test_count_changed_blocks_none_counts_all(self):
@@ -1335,7 +1335,7 @@ class TestDecisionReplay:
             "decisions": [Decision(filepath=key, cursor=(0, 0), action="a")],
         }
         process_file(f, max_line_length=88, interactive=True, _state=state)
-        # Still exactly the one pre-populated decision; no duplicates from replay.
+        # Still exactly the one pre-populated decision, with no duplicates from replay.
         assert len(state["decisions"]) == 1
         assert state["decisions"][0].action == "a"
 
@@ -1403,8 +1403,8 @@ class TestUndoAction:
         )
 
     def test_in_file_undo_of_accept(self, tmp_path, monkeypatch):
-        """Sequence a a u s s on three paragraphs: undo pops the second a; re-prompted
-        at paragraph 2 the user picks s; paragraph 3 then s."""
+        """Sequence a a u s s on three paragraphs: undo pops the second a, the user
+        picks s when re-prompted at paragraph 2, and paragraph 3 then gets s."""
         f = tmp_path / "t.py"
         self._make_three_paragraph_file(f)
         responses = iter(["a", "a", "u", "s", "s"])
@@ -1420,8 +1420,8 @@ class TestUndoAction:
         assert actions == ["a", "s", "s"]
 
     def test_in_file_undo_of_skip(self, tmp_path, monkeypatch):
-        """Sequence s u a a on three paragraphs: undo pops the s at paragraph 1; re-
-        prompted there the user picks a; finishes with a, a."""
+        """Sequence s u a a on three paragraphs: undo pops the s at paragraph 1, the
+        user picks a when re-prompted there, and the run finishes with a, a."""
         f = tmp_path / "t.py"
         self._make_three_paragraph_file(f)
         responses = iter(["s", "u", "a", "a", "a"])
@@ -1437,8 +1437,8 @@ class TestUndoAction:
         assert actions == ["a", "a", "a"]
 
     def test_undo_of_exclude_removes_pragmas(self, tmp_path, monkeypatch):
-        """Excluding a paragraph wraps it in pragmas; undoing the exclude and accepting
-        strips the pragmas."""
+        """Excluding a paragraph wraps it in pragmas, and undoing the exclude and
+        accepting strips the pragmas."""
         f = tmp_path / "t.py"
         self._make_three_paragraph_file(f)
         # e at paragraph 1 (records the exclude). u at paragraph 2 prompt (pops the
@@ -1454,7 +1454,7 @@ class TestUndoAction:
         assert "# Second block that was also wrapped at a short width." in content
 
     def test_undo_of_flag_removes_fixme(self, tmp_path, monkeypatch):
-        """Flagging inserts a FIXME marker; undoing the flag and accepting leaves no
+        """Flagging inserts a FIXME marker, and undoing the flag and accepting leaves no
         FIXME or pragmas in the final content."""
         f = tmp_path / "t.py"
         self._make_three_paragraph_file(f)
@@ -1468,8 +1468,8 @@ class TestUndoAction:
         assert "# First block that was wrapped at a short width." in content
 
     def test_undo_of_accept_all_cross_file(self, tmp_path, monkeypatch):
-        """A in file 1 propagates accept_all there; u at file 2 rewinds back into file
-        1's first paragraph (where A was pressed)."""
+        """A in file 1 propagates accept_all there, and u at file 2 rewinds back into
+        file 1's first paragraph (where A was pressed)."""
         a = tmp_path / "a.py"
         b = tmp_path / "b.py"
         self._make_three_paragraph_file(a)
@@ -1541,7 +1541,7 @@ class TestUndoAction:
         f.write_bytes(WRAPPABLE_CONTENT)
         # Drive the real prompt_user via _getch mocking so the can_undo gating actually
         # fires. With decisions empty, can_undo=False, and the 'u' keypress should be
-        # silently rejected; the prompt loops and the next keypress ('a') takes effect.
+        # silently rejected. The prompt loops and the next keypress ('a') takes effect.
         gets = iter(["u", "a"])
         monkeypatch.setattr("octowrap.rewrap._getch", lambda: next(gets))
         monkeypatch.setattr("octowrap.rewrap._USE_COLOR", False)
@@ -1589,7 +1589,7 @@ class TestUndoAction:
 
     def test_cross_file_undo_re_walks_to_finish(self, tmp_path, monkeypatch):
         """Cross-file undo where the user walks back to completion: A is re-written with
-        the new decision; B is written exactly once at the end."""
+        the new decision, and B is written exactly once at the end."""
         import octowrap.rewrap as mod
         from octowrap.rewrap import _run_session
 
@@ -1636,7 +1636,7 @@ class TestUndoAction:
         # A finished as 'skip' -> original on disk. B finished as 'accept' -> rewrapped.
         assert a.read_bytes() == WRAPPABLE_CONTENT
         assert b.read_bytes() == rewrapped
-        # A was atomic-written twice (once for the initial 'a', once to revert via 's');
+        # A was atomic-written twice (once for the initial 'a', once to revert via 's').
         # B was atomic-written exactly once.
         assert write_log == [a.name, a.name, b.name]
 
@@ -1680,7 +1680,7 @@ class TestUndoAction:
         assert a_disk_at_each_prompt[0] == WRAPPABLE_CONTENT
         # By B's first prompt, A's loop has completed -> atomic-write happened.
         assert a_disk_at_each_prompt[1] == rewrapped
-        # Lazy: undo is in-memory only; A on disk is unchanged at the rewind step.
+        # Lazy: undo is in-memory only, so A on disk is unchanged at the rewind step.
         assert a_disk_at_each_prompt[2] == rewrapped
         # By B's re-prompt, A's loop has since re-completed with 's' -> reverted.
         assert a_disk_at_each_prompt[3] == WRAPPABLE_CONTENT
@@ -1716,7 +1716,7 @@ class TestUndoAction:
         )
         # Decision log empty: every action was undone or was the quit itself.
         assert state["decisions"] == []
-        # Both written files reverted to their originals; the third file untouched.
+        # Both written files reverted to their originals, the third file untouched.
         assert a.read_bytes() == WRAPPABLE_CONTENT
         assert b.read_bytes() == WRAPPABLE_CONTENT
         assert c.read_bytes() == WRAPPABLE_CONTENT
@@ -1724,7 +1724,7 @@ class TestUndoAction:
     def test_q_flush_partial_state_after_undo(self, tmp_path, monkeypatch):
         """Single file with four paragraphs, sequence ``a a a u q``.
 
-        The first two paragraphs end up rewrapped on disk; paragraphs three and four
+        The first two paragraphs end up rewrapped on disk. Paragraphs three and four
         stay original.
         """
         f = tmp_path / "t.py"
@@ -1749,7 +1749,7 @@ class TestUndoAction:
         )
         state: dict = {}
         _, content = process_file(f, max_line_length=88, interactive=True, _state=state)
-        # u popped the third 'a'; q was not recorded.
+        # u popped the third 'a', and q was not recorded.
         actions = [d.action for d in state["decisions"]]
         assert actions == ["a", "a"]
         # Paragraphs 1 and 2 rewrapped.
@@ -1775,7 +1775,7 @@ class TestUndoAction:
             b"# at a short width.\n"                      # 7
         )
         # fmt: on
-        # Only blocks 1 and 3 overlap the changed-line set; block 2 is filtered out.
+        # Only blocks 1 and 3 overlap the changed-line set. Block 2 is filtered out.
         changed_lines = {0, 1, 6, 7}
         # Block 1: a. Block 3: u (pops block 1's a, rewinds to block 1). Block 1
         # re-prompt: s. Block 3 re-prompt: a.
@@ -1801,8 +1801,8 @@ class TestUndoAction:
         assert "# Third block that was also wrapped at a short width." in content
 
     def test_undo_of_inline_extraction(self, tmp_path, monkeypatch):
-        """An overflowing inline-comment prompt is undoable like a paragraph prompt; the
-        recorded cursor is the inline 3-tuple (block_start_idx, "inline", line_idx)."""
+        """An overflowing inline-comment prompt is undoable like a paragraph prompt, and
+        its cursor is the inline 3-tuple (block_start_idx, "inline", line_idx)."""
         f = tmp_path / "t.py"
         # Two inline overflows give us the second prompt position needed to fire 'u'.
         f.write_bytes(
@@ -1838,8 +1838,8 @@ class TestUndoAction:
     def test_progress_counter_rolls_back_after_undo(
         self, tmp_path, monkeypatch, capsys
     ):
-        """Undo decrements the [X/Y] progress indicator: ``block_total`` is unchanged;
-        ``block_current`` is recomputed from ``len(decisions)`` on each re-entry."""
+        """Undo decrements the [X/Y] progress indicator: ``block_total`` is unchanged,
+        and ``block_current`` is recomputed from ``len(decisions)`` on each re-entry."""
         f = tmp_path / "t.py"
         self._make_three_paragraph_file(f)
         monkeypatch.setattr("octowrap.rewrap._USE_COLOR", False)
@@ -1919,7 +1919,7 @@ class TestUndoAction:
         #   2. file1 paragraph 2 (Lines 4-5): `A` (paragraph 3 auto-accepts silently)
         #   3. file2 paragraph 1 (Lines 1-2): `u` rewinds back into file 1
         #   4. file1 paragraph 2 (Lines 4-5): re-prompt at the A position
-        #   5. file1 paragraph 3 (Lines 7-8): `s` (was auto-accepted; now re-prompts)
+        #   5. file1 paragraph 3 (Lines 7-8): `s` (was auto-accepted, now re-prompts)
         #   6. file2 paragraph 1 (Lines 1-2): `s`
         #   7. file2 paragraph 2 (Lines 4-5): `s`
         line_markers = re.findall(r"Lines (\d+-\d+)", out)
@@ -1948,7 +1948,7 @@ class TestUndoAction:
             "5/5",
         ], f"unexpected progress sequence: {progress_markers}"
 
-        # Final decision log: only the original a@paragraph1_file1 survived; A was
+        # Final decision log: only the original a@paragraph1_file1 survived. A was
         # popped and everything from paragraph2_file1 onward was re-prompted as `s`.
         actions = [d.action for d in state["decisions"]]
         assert actions == ["a", "s", "s", "s", "s"]
@@ -1974,7 +1974,7 @@ class TestUndoAction:
         state["block_current"] = 0
         process_file(f, max_line_length=88, interactive=True, _state=state)
 
-        # 3 changed paragraphs, A on the first; the other 2 auto-accept.
+        # 3 changed paragraphs, A on the first. The other 2 auto-accept.
         assert len(state["decisions"]) == 1
         assert state["decisions"][0].action == "A"
         # a_extras records the count of subsequent auto-accepted paragraphs (2).
@@ -2001,7 +2001,7 @@ class TestUndoAction:
         self._make_three_paragraph_file(b)
 
         monkeypatch.setattr("octowrap.rewrap._USE_COLOR", False)
-        # A in a.py auto-accepts a.py's remaining 2 paragraphs; then we hit b.py's first
+        # A in a.py auto-accepts a.py's remaining 2 paragraphs, then we hit b.py's first
         # prompt. 's' there leaves the rest unchanged.
         responses = iter(["A", "s", "s", "s"])
         monkeypatch.setattr(
@@ -2026,7 +2026,7 @@ class TestUndoAction:
         assert "[1/6]" in out
         assert "[4/6]" in out
         assert "[2/6]" not in out, (
-            f"the indicator under-reported auto-accepts under A; output:\n{out}"
+            f"the indicator under-reported auto-accepts under A. Output:\n{out}"
         )
 
     def test_progress_counter_under_A_at_inline_prompt(self, tmp_path, monkeypatch):
@@ -2165,14 +2165,14 @@ class TestUndoAction:
         _, content = process_file(f, max_line_length=88, interactive=True, _state=state)
         actions = [d.action for d in state["decisions"]]
         assert actions == ["a", "s", "a"]
-        # The inline decision (first) keeps its 3-tuple "inline" cursor; the two
+        # The inline decision (first) keeps its 3-tuple "inline" cursor. The two
         # paragraph decisions are 2-tuples without that tag.
         assert len(state["decisions"][0].cursor) == 3
         assert state["decisions"][0].cursor[1] == "inline"
         assert len(state["decisions"][1].cursor) == 2
         assert len(state["decisions"][2].cursor) == 2
-        # Inline accepted -> comment lifted above x = 1; paragraph 1 skipped -> original
-        # preserved; paragraph 2 accepted -> rewrapped to a single line.
+        # Inline accepted -> comment lifted above x = 1. Paragraph 1 skipped -> original
+        # preserved. Paragraph 2 accepted -> rewrapped to a single line.
         assert (
             "# This first comment block was wrapped\n# at a short width previously.\n"
             in content
@@ -2195,7 +2195,7 @@ class TestUndoAction:
         )
         a.write_bytes(inline_overflow)
         b.write_bytes(inline_overflow)
-        # A.inline: a (A written). B.inline: u (pops A's inline decision; A is in
+        # A.inline: a (A written). B.inline: u (pops A's inline decision, and A is in
         # last_written, so A is marked dirty). A re-prompt: q.
         responses = iter(["a", "u", "q"])
         monkeypatch.setattr(
@@ -2211,7 +2211,7 @@ class TestUndoAction:
                 interactive=True,
             )
         )
-        # A reverted to original via direct re-write on the post-rewind quit; B was
+        # A reverted to original via direct re-write on the post-rewind quit. B was
         # never written.
         assert a.read_bytes() == inline_overflow
         assert b.read_bytes() == inline_overflow
@@ -2255,8 +2255,8 @@ class TestUndoAction:
                 interactive=True,
             )
         )
-        # A reverted via direct re-write on quit; B reverted via the flush's replay-only
-        # walk (which routes the un-decided inline cursor through the skip branch); C
+        # A reverted via direct re-write on quit. B reverted via the flush's replay-only
+        # walk (which routes the un-decided inline cursor through the skip branch). C
         # never touched.
         assert a.read_bytes() == inline_overflow
         assert b.read_bytes() == inline_overflow
@@ -2308,8 +2308,8 @@ class TestUndoAction:
         state: dict = {}
         _, content = process_file(f, max_line_length=88, interactive=True, _state=state)
 
-        # Decision log reflects the replay: p1=e and p2=a survived the undo; p3=s is the
-        # new decision; p4=a was made after the rewind.
+        # Decision log reflects the replay: p1=e and p2=a survived the undo, p3=s is the
+        # new decision, and p4=a was made after the rewind.
         actions = [d.action for d in state["decisions"]]
         assert actions == ["e", "a", "s", "a"]
         # The decisions still carry the original cursors (raw_starts 0, 3, 6, 9).

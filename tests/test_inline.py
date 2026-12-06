@@ -336,7 +336,7 @@ class TestMultilineStringHash:
         """When tokenize fails, processing falls back to the regex heuristic."""
         # Unclosed string, tokenize raises, and compute_comment_positions returns None.
         content = 'x = "unterminated\ny = 1  # a short comment\n'
-        # Must not raise; behavior falls back to current scanning.
+        # Must not raise. Behavior falls back to current scanning.
         _, new_content, _ = process_content(content, max_line_length=88)
         assert "y = 1" in new_content
 
