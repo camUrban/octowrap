@@ -1324,7 +1324,6 @@ class TestDiffOnly:
         f.write_bytes(b"x = 1\n")
         monkeypatch.setattr("octowrap.rewrap.get_repo_root", lambda: tmp_path)
 
-        # noinspection PyUnusedLocal
         def _fail(base="HEAD"):
             raise NotAGitRepoError("bad ref")
 

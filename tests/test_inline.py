@@ -1,4 +1,3 @@
-# noinspection PyProtectedMember
 from octowrap.rewrap import (
     _should_extract_inline,
     count_changed_blocks,

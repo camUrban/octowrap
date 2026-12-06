@@ -1,6 +1,5 @@
 import pytest
 
-# noinspection PyProtectedMember
 from octowrap.rewrap import (
     _code_visible_text,
     _has_bare_word_run,

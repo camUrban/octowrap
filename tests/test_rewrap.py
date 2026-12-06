@@ -1,6 +1,5 @@
 from conftest import make_block
 
-# noinspection PyProtectedMember
 from octowrap.rewrap import (
     _block_prompt_units,
     is_section_header,

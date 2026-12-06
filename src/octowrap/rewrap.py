@@ -415,7 +415,6 @@ def extract_todo_marker(
     patterns: list[str] | None = None,
     case_sensitive: bool = False,
 ) -> tuple[str, str]:
-    # noinspection GrazieInspection
     """Extract the marker prefix and remaining content from a TODO line.
 
     Returns ``(marker_prefix, content)``, e.g. ``("TODO: ", "fix the bug")``. If
@@ -455,7 +454,6 @@ def extract_list_marker(text: str) -> tuple[str, str]:
 
 
 def _join_comment_lines(lines: list[str]) -> str:
-    # noinspection GrazieInspection
     """Join comment content lines, healing line-break artifacts.
 
     When a line ends with ``<letter>-`` and the next line starts with a letter, they are
@@ -1167,7 +1165,6 @@ def _getch() -> str:
 
 
 def prompt_user(can_undo: bool = True) -> str:
-    # noinspection GrazieInspection
     """Prompt user for action on a block.
 
     Returns: 'a' (accept), 'A' (accept all), 'e' (exclude), 'f' (flag),
@@ -2341,7 +2338,6 @@ def main():
     all_changed_lines: dict[str, set[int]] | None = None
     repo_root: Path | None = None
     if diff_only:
-        # noinspection PyDeprecation
         if shutil.which("git") is None:
             print(
                 "octowrap: error: --diff-only requires git (not found on PATH)",

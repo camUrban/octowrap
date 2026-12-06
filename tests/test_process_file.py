@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-# noinspection PyProtectedMember
 from octowrap.rewrap import (
     Decision,
     _block_prompt_units,

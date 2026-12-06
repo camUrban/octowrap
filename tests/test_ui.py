@@ -6,7 +6,6 @@ import pytest
 import octowrap.rewrap as mod
 
 # Accessing _getch directly is needed to test the platform specific implementation.
-# noinspection PyProtectedMember
 from octowrap.rewrap import (
     _getch,
     colorize,
@@ -314,7 +313,6 @@ class TestGetchEscapeSequences:
 
         timeouts = []
 
-        # noinspection PyUnusedLocal
         def fake_select(rlist, wlist, xlist, timeout):
             timeouts.append(timeout)
             return [], [], []
@@ -371,7 +369,6 @@ class TestGetchEscapeSequences:
         import termios
         import tty
 
-        # noinspection PyUnusedLocal
         def fake_read(fd, n):
             raise OSError("interrupted")
 
@@ -488,7 +485,6 @@ class TestGetchEscapeSequences:
 
         reads = iter([b"\x1b", OSError("interrupted")])
 
-        # noinspection PyUnusedLocal
         def fake_read(fd, n):
             value = next(reads)
             if isinstance(value, OSError):
