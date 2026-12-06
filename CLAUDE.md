@@ -25,6 +25,8 @@ pre-commit run --all-files codespell
 pre-commit run --all-files docformatter
 pre-commit run --all-files rumdl-check
 pre-commit run --all-files ty
+pre-commit run --all-files deptry-runtime
+pre-commit run --all-files deptry-dev
 
 # Run all pre-commit hooks
 pre-commit run --all-files
@@ -77,7 +79,8 @@ Core logic lives in `src/octowrap/rewrap.py`. `config.py` handles `pyproject.tom
 - **docformatter** for docstring formatting (config in `[tool.docformatter]` in pyproject.toml)
 - **rumdl** for Markdown table formatting, restricted to the table rules (config in `[tool.rumdl]` in pyproject.toml)
 - **ty** for type checking
+- **deptry** for checking that imports match the declared dependencies
 - **zizmor** for auditing the GitHub Actions workflows
 - **pytest** for testing (with pytest-cov for coverage)
-- **pre-commit** runs the fixers (end-of-file-fixer, trailing-whitespace, mixed-line-ending, fix-byte-order-marker, ruff-check, ruff-format, docformatter, rumdl-check) and the checkers (codespell, zizmor, octowrap-check, ascii-only, ty, and the pre-commit-hooks validators)
+- **pre-commit** runs the fixers (end-of-file-fixer, trailing-whitespace, mixed-line-ending, fix-byte-order-marker, ruff-check, ruff-format, docformatter, rumdl-check) and the checkers (codespell, zizmor, octowrap-check, ascii-only, ty, deptry-runtime, deptry-dev, and the pre-commit-hooks validators)
 - `.pre-commit-hooks.yaml` defines the `octowrap` hook for external consumers

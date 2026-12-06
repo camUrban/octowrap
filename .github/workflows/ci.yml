@@ -76,9 +76,9 @@ jobs:
       # Run each linter and formatter through pre-commit so CI uses the exact
       # frozen hook versions from .pre-commit-config.yaml and only ever sees
       # tracked files. Running the tools bare against "." lets docformatter walk
-      # .venv (it does not skip gitignored dirs on Python 3.15). The ty hook
-      # runs with language: system, so its version comes from uv.lock via the
-      # uv sync above rather than a frozen rev.
+      # .venv (it does not skip gitignored dirs on Python 3.15). The ty and
+      # deptry hooks run with language: system, so their versions come from
+      # uv.lock via the uv sync above rather than a frozen rev.
       - name: ruff-check
         run: uv run pre-commit run --all-files ruff-check
 
@@ -101,3 +101,9 @@ jobs:
 
       - name: ty
         run: uv run pre-commit run --all-files ty
+
+      - name: deptry-runtime
+        run: uv run pre-commit run --all-files deptry-runtime
+
+      - name: deptry-dev
+        run: uv run pre-commit run --all-files deptry-dev

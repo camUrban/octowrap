@@ -104,3 +104,32 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      # The upstream deptry hook is itself language: system, so a pinned repo entry
+      # would install nothing. Keep both deptry hooks local, like ty. This one checks
+      # the package against the [project] dependencies alone, so that it cannot come
+      # to rely on a package that only the dev group installs. deptry treats the
+      # contents of each scanned directory as first party, so scanning src covers the
+      # package's imports of itself.
+      - id: deptry-runtime
+        name: checker  deptry-runtime
+        entry: deptry src
+        language: system
+        pass_filenames: false
+        always_run: true
+      # This one checks the development code. DEP004 (dev dependency imported) is
+      # ignored because this code is free to use the dev group, and DEP002 (unused
+      # dependency) because it need not import every runtime dependency. Passing an
+      # exclude pattern replaces deptry's defaults, which skip tests.
+      - id: deptry-dev
+        name: checker  deptry-dev
+        entry: deptry tests scripts
+        args:
+          - --known-first-party
+          - octowrap
+          - --ignore
+          - DEP002,DEP004
+          - --exclude
+          - \.venv
+        language: system
+        pass_filenames: false
+        always_run: true

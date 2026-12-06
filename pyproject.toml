@@ -29,6 +29,7 @@ classifiers = [
 
 [dependency-groups]
 dev = [
+    "deptry>=0.25.0",
     "pre-commit>=4.5.1",
     "pytest>=9.0.0",
     "pytest-cov>=6.0.0",
