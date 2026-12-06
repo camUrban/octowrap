@@ -73,15 +73,16 @@ jobs:
       - name: Install development dependencies
         run: uv sync
 
-      # Run the formatters and linters through pre-commit so CI uses the exact
-      # frozen revs pinned in .pre-commit-config.yaml rather than the versions
-      # uv resolves from uv.lock. pre-commit's fixer hooks (ruff, docformatter)
-      # rewrite files in place and exit non-zero when anything changed, which
-      # makes them function as checks here.
-      - name: Ruff check
+      # Run each linter and formatter through pre-commit so CI uses the exact
+      # frozen hook versions from .pre-commit-config.yaml and only ever sees
+      # tracked files. Running the tools bare against "." lets docformatter walk
+      # .venv (it does not skip gitignored dirs on Python 3.15). The ty hook
+      # runs with language: system, so its version comes from uv.lock via the
+      # uv sync above rather than a frozen rev.
+      - name: ruff-check
         run: uv run pre-commit run --all-files ruff-check
 
-      - name: Ruff format check
+      - name: ruff-format
         run: uv run pre-commit run --all-files ruff-format
 
       - name: codespell
@@ -92,7 +93,7 @@ jobs:
 
       # octowrap-check is a local (language: system) hook, so it runs the
       # editable install from the uv sync above rather than a frozen rev.
-      - name: octowrap check
+      - name: octowrap-check
         run: uv run pre-commit run --all-files octowrap-check
 
       - name: ty
