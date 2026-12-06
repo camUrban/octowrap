@@ -56,6 +56,11 @@ exclude_lines = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.ruff.lint]
+# On top of ruff's defaults, flag names that shadow Python builtins (A) and loop
+# control variables that the loop body never uses (B007).
+extend-select = ["A", "B007"]
+
 [tool.codespell]
 ignore-words = ".codespell-ignore.txt"
 skip = "docs/_build/*,*.dat"
