@@ -14,7 +14,7 @@ repos:
         name: fixer    byte-order-marks
   # Auto-formatters: rewrite code on top of the normalized bytes.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
     hooks:
       - id: ruff-check
         name: fixer    ruff-check
@@ -29,7 +29,7 @@ repos:
         additional_dependencies: [tomli]
         args: [--in-place, --config, ./pyproject.toml]
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: 00decccf03213899f244ba4c8ca3b840016a20d2  # frozen: v0.3.9
+    rev: c3baf6bc5df5077455e9d9fc82f185a8c3b54fd7  # frozen: v0.4.4
     hooks:
       # Table rules only (see [tool.rumdl] in pyproject.toml).
       - id: rumdl-check
